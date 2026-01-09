@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+    <head>
+        <meta charset="UTF-8" />
+        <title>紙サイズ計算ツール</title>
+        <style>
+            body {
+                font-family: sans-serif;
+                margin: 0;
+                padding: 160px 0;
+                text-align: center;
+                background: #fff;
+                color: #000;
+            }
+
+            .result {
+                margin-bottom: 40px;
+            }
+
+            .paper-wrapper {
+                display: inline-block;
+                position: relative;
+            }
+
+            .paper {
+                width: 200px; /* 基準幅 */
+                height: calc(200px * 1.41421356); /* √2 比率 */
+                border: 1px solid #000;
+                margin: 0 auto;
+                box-sizing: border-box;
+            }
+
+            .dimension {
+                position: absolute;
+                font-size: 14px;
+                white-space: nowrap;
+            }
+
+            .dimension.width {
+                top: -24px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .dimension.height {
+                right: -60px;
+                top: 50%;
+                transform: translateY(-50%) rotate(90deg);
+            }
+
+            .controls {
+                display: inline-block;
+                text-align: left;
+            }
+
+            .controls label {
+                display: block;
+                margin: 12px 0 4px;
+            }
+
+            select,
+            input[type="range"],
+            input[type="number"] {
+                width: 240px;
+            }
+
+            .range-row {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="result">
+            <div class="paper-wrapper">
+                <div id="widthLabel" class="dimension width"></div>
+                <div id="heightLabel" class="dimension height"></div>
+                <div class="paper"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <label>
+                系列
+                <select id="series">
+                    <option value="A">A列</option>
+                    <option value="B">B列</option>
+                </select>
+            </label>
+
+            <label>
+                サイズ番号
+                <div class="range-row">
+                    <input
+                        id="sizeRange"
+                        type="range"
+                        min="0"
+                        max="6.8352"
+                        step="0.0001"
+                        value="4"
+                    />
+                    <input
+                        id="sizeNumber"
+                        type="number"
+                        min="0"
+                        max="6.8352"
+                        step="0.0001"
+                        value="4"
+                        disabled
+                    />
+                </div>
+            </label>
+        </div>
+
+        <script>
+            const seriesSelect = document.getElementById("series");
+            const rangeInput = document.getElementById("sizeRange");
+            const numberInput = document.getElementById("sizeNumber");
+            const widthLabel = document.getElementById("widthLabel");
+            const heightLabel = document.getElementById("heightLabel");
+
+            // A0 / B0 の短辺（mm）
+            const BASE_SHORT = {
+                A: 841,
+                B: 1000,
+            };
+
+            function update() {
+                const series = seriesSelect.value;
+                const n = parseFloat(rangeInput.value);
+
+                numberInput.value = n;
+
+                const short = BASE_SHORT[series] / Math.pow(2, n / 2);
+                const long = short * Math.sqrt(2);
+
+                widthLabel.textContent = `${short.toFixed(1)} mm`;
+                heightLabel.textContent = `${long.toFixed(1)} mm`;
+            }
+
+            rangeInput.addEventListener("input", update);
+            // 数値入力は無効化されているためイベント不要
+            seriesSelect.addEventListener("change", update);
+
+            update();
+        </script>
+    </body>
+</html>
